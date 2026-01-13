@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>독도: 평화를 위한 진실</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Custom Styles for Scrollbar and specific layout tweaks -->
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .tab-active {
+            background-color: #0ea5e9; /* Sky 500 */
+            color: white;
+            border-color: #0ea5e9;
+        }
+        .tab-inactive {
+            background-color: white;
+            color: #64748b; /* Slate 500 */
+            border-color: #e2e8f0; /* Slate 200 */
+        }
+        .tab-inactive:hover {
+            background-color: #f8fafc; /* Slate 50 */
+        }
+        /* Custom timeline line */
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 20px;
+            width: 2px;
+            background-color: #e2e8f0;
+            z-index: 0;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+
+    <!-- Chosen Palette: East Sea Blue (Calm, Trustworthy, Educational) -->
+    <!-- Application Structure Plan: 
+         1. Single Page Application (SPA) with a tabbed navigation system (Geography, History, Future).
+         2. Reason: The report covers three distinct dimensions (Physical, Temporal, Resolution). Splitting them allows users to focus on one context at a time without scrolling fatigue.
+         3. Interactive Elements: 
+            - Geography: Distance comparison chart to visualize sovereignty claims physically. Hover-cards for resource values.
+            - History: Interactive toggle between Korean and Japanese records to allow direct comparison of evidence. Timeline for chronological context.
+            - Future: Action cards for resolution steps.
+         4. Navigation Update: Added a Home icon (link to index.html) for better site-wide integration.
+    -->
+    <!-- Visualization & Content Choices:
+         1. Distance Chart (Bar Chart): Shows Ulleungdo is closer than Oki Islands. Goal: Inform/Compare. Library: Chart.js.
+         2. Resource Cards: Grid layout with Unicode icons. Goal: Inform. Method: HTML/Tailwind.
+         3. Evidence Toggle: Interactive JS-driven display. Goal: Compare/Verify. Method: DOM Manipulation.
+         4. Timeline: Vertical styled HTML list. Goal: Change/Chronology. Method: HTML/CSS.
+         5. CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header / Navigation -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center">
+            <div class="flex items-center mb-4 md:mb-0">
+                <!-- Home Link with Icon -->
+                <a href="index.html" class="mr-4 p-2 bg-slate-800 hover:bg-sky-600 rounded-lg transition-colors duration-300 flex items-center justify-center text-xl" title="홈으로 이동">
+                    🏠
+                </a>
+                <div class="text-left">
+                    <h1 class="text-2xl font-bold tracking-tighter leading-tight">Dokdo <span class="text-sky-400 font-light">Insight</span></h1>
+                    <p class="text-xs text-slate-400">역사, 지리, 그리고 평화</p>
+                </div>
+            </div>
+            <nav class="flex space-x-2">
+                <button onclick="switchTab('geography')" id="nav-geography" class="px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 tab-active">
+                    🌊 지리적 특성
+                </button>
+                <button onclick="switchTab('history')" id="nav-history" class="px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 tab-inactive">
+                    📜 역사적 근거
+                </button>
+                <button onclick="switchTab('future')" id="nav-future" class="px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 tab-inactive">
+                    🕊️ 평화와 해결
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow container mx-auto px-4 py-8">
+        
+        <!-- SECTION 1: GEOGRAPHY -->
+        <section id="section-geography" class="fade-in block">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 mb-8">
+                    <h2 class="text-3xl font-bold text-slate-900 mb-4 border-b pb-4">지리적 실체와 가치</h2>
+                    <p class="text-slate-600 leading-relaxed mb-6">
+                        독도는 단순한 바위섬이 아닙니다. 울릉도에서 동남쪽으로 87.4km 떨어진 곳에 위치한 독도는 
+                        맑은 날 울릉도에서 육안으로 확인할 수 있는 대한민국의 고유 영토입니다. 
+                        동도와 서도, 그리고 89개의 부속 도서로 이루어진 독도의 지정학적, 경제적 가치를 데이터를 통해 확인해보세요.
+                    </p>
+
+                    <!-- Chart: Distance Comparison -->
+                    <div class="mb-10">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">🔭 거리 비교: 누가 더 가까운가?</h3>
+                        <p class="text-sm text-slate-500 mb-6">울릉도와 일본 오키 제도에서의 독도 거리 비교 (단위: km)</p>
+                        
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                            <div class="chart-container">
+                                <canvas id="distanceChart"></canvas>
+                            </div>
+                        </div>
+                        <p class="mt-4 text-sm text-center text-slate-500 bg-yellow-50 p-2 rounded text-yellow-800 border border-yellow-100">
+                            💡 <strong>핵심 사실:</strong> 독도는 울릉도에서 육안으로 보이지만, 일본 오키 제도에서는 보이지 않습니다.
+                        </p>
+                    </div>
+
+                    <!-- Value Grid -->
+                    <h3 class="text-xl font-bold text-slate-800 mb-6">💎 독도의 3대 가치</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Card 1 -->
+                        <div class="bg-sky-50 p-6 rounded-xl border border-sky-100 hover:shadow-md transition-shadow cursor-default">
+                            <div class="text-4xl mb-4">🐟</div>
+                            <h4 class="font-bold text-sky-900 mb-2">황금 어장</h4>
+                            <p class="text-sm text-sky-800">한류와 난류가 교차하는 '조경 수역'. 오징어, 꽁치 등 풍부한 수산 자원의 보고입니다.</p>
+                        </div>
+                        <!-- Card 2 -->
+                        <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100 hover:shadow-md transition-shadow cursor-default">
+                            <div class="text-4xl mb-4">🔥</div>
+                            <h4 class="font-bold text-indigo-900 mb-2">에너지 자원</h4>
+                            <p class="text-sm text-indigo-800">차세대 에너지원 '가스 하이드레이트' 약 6억 톤 매장 추정. 미래의 에너지 보물창고.</p>
+                        </div>
+                        <!-- Card 3 -->
+                        <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 hover:shadow-md transition-shadow cursor-default">
+                            <div class="text-4xl mb-4">🛡️</div>
+                            <h4 class="font-bold text-slate-900 mb-2">전략적 요충지</h4>
+                            <p class="text-sm text-slate-700">동해안 방어의 군사적 기지이자 기상 및 해양 연구의 핵심 거점입니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: HISTORY -->
+        <section id="section-history" class="fade-in hidden">
+            <div class="max-w-5xl mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Left Column: Intro & Controls -->
+                    <div class="lg:col-span-1">
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 sticky top-24">
+                            <h2 class="text-2xl font-bold mb-4 text-slate-900">역사의 기록</h2>
+                            <p class="text-slate-600 text-sm mb-6">
+                                한국과 일본의 역사적 문헌은 독도가 누구의 땅인지 명확히 보여줍니다. 
+                                기록을 비교하여 진실을 확인하세요.
+                            </p>
+                            
+                            <div class="space-y-3">
+                                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">기록 열람 선택</p>
+                                <button onclick="showRecord('korea')" id="btn-korea" class="w-full text-left p-4 rounded-xl border-2 transition-all bg-sky-50 border-sky-500 shadow-sm">
+                                    <span class="block text-lg font-bold text-sky-900">🇰🇷 한국의 기록</span>
+                                    <span class="text-xs text-sky-700">세종실록 지리지, 칙령 제41호 등</span>
+                                </button>
+                                <button onclick="showRecord('japan')" id="btn-japan" class="w-full text-left p-4 rounded-xl border-2 border-slate-100 hover:border-slate-300 transition-all bg-white">
+                                    <span class="block text-lg font-bold text-slate-700">🇯🇵 일본의 기록 (반박)</span>
+                                    <span class="text-xs text-slate-500">태정관 지령 (독도 제외 지시)</span>
+                                </button>
+                            </div>
+
+                            <div class="mt-8 pt-8 border-t border-slate-100">
+                                <h3 class="font-bold text-slate-800 mb-2">현대의 갈등</h3>
+                                <ul class="text-sm text-slate-600 space-y-2">
+                                    <li>❌ 1905년 시마네현 불법 편입</li>
+                                    <li>❌ 샌프란시스코 조약의 모호함</li>
+                                    <li>❌ 역사 교과서 왜곡 기술</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Content Display -->
+                    <div class="lg:col-span-2">
+                        <!-- Korean Records View -->
+                        <div id="content-korea" class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 block">
+                            <div class="flex items-center mb-6">
+                                <span class="text-3xl mr-3">🇰🇷</span>
+                                <div>
+                                    <h3 class="text-2xl font-bold text-slate-900">대한민국의 주권 기록</h3>
+                                    <p class="text-sky-600 font-medium">수백 년을 이어온 실효적 지배의 증거</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-line relative pl-8 space-y-8">
+                                <!-- Item 1 -->
+                                <div class="relative z-10">
+                                    <div class="absolute -left-10 bg-sky-500 rounded-full w-4 h-4 mt-1.5 border-4 border-white shadow"></div>
+                                    <span class="inline-block px-2 py-1 bg-sky-100 text-sky-800 text-xs font-bold rounded mb-2">1454년</span>
+                                    <h4 class="text-lg font-bold text-slate-800">세종실록 지리지</h4>
+                                    <div class="bg-slate-50 p-4 rounded-lg mt-2 border border-slate-200">
+                                        <p class="text-slate-700 italic">"우산(독도)과 무릉(울릉도) 두 섬이 서로 거리가 멀지 않아 날씨가 맑으면 바라볼 수 있다."</p>
+                                    </div>
+                                    <p class="text-sm text-slate-500 mt-2">독도를 울릉도의 부속 도서로 명확히 인지하고 있었습니다.</p>
+                                </div>
+
+                                <!-- Item 2 -->
+                                <div class="relative z-10">
+                                    <div class="absolute -left-10 bg-sky-500 rounded-full w-4 h-4 mt-1.5 border-4 border-white shadow"></div>
+                                    <span class="inline-block px-2 py-1 bg-sky-100 text-sky-800 text-xs font-bold rounded mb-2">17세기</span>
+                                    <h4 class="text-lg font-bold text-slate-800">안용복의 활약</h4>
+                                    <p class="text-slate-600 mt-1">민간인 안용복이 일본으로 건너가 에도 막부로부터 "울릉도와 독도는 조선의 땅"이라는 확약을 받아냈습니다.</p>
+                                </div>
+
+                                <!-- Item 3 -->
+                                <div class="relative z-10">
+                                    <div class="absolute -left-10 bg-sky-500 rounded-full w-4 h-4 mt-1.5 border-4 border-white shadow"></div>
+                                    <span class="inline-block px-2 py-1 bg-sky-100 text-sky-800 text-xs font-bold rounded mb-2">1900년</span>
+                                    <h4 class="text-lg font-bold text-slate-800">대한제국 칙령 제41호</h4>
+                                    <div class="bg-slate-50 p-4 rounded-lg mt-2 border border-slate-200">
+                                        <p class="text-slate-700">독도를 <strong>'석도'</strong>로 명명하고 울도군(울릉군) 관할 구역으로 명시하여 근대적 주권을 전 세계에 선포했습니다.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Japanese Records View -->
+                        <div id="content-japan" class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 hidden">
+                            <div class="flex items-center mb-6">
+                                <span class="text-3xl mr-3">🇯🇵</span>
+                                <div>
+                                    <h3 class="text-2xl font-bold text-slate-900">일본의 반박 기록</h3>
+                                    <p class="text-rose-600 font-medium">스스로 독도가 일본 땅이 아님을 인정한 역사적 사실</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-line relative pl-8 space-y-8">
+                                <!-- Item 1 -->
+                                <div class="relative z-10">
+                                    <div class="absolute -left-10 bg-rose-500 rounded-full w-4 h-4 mt-1.5 border-4 border-white shadow"></div>
+                                    <span class="inline-block px-2 py-1 bg-rose-100 text-rose-800 text-xs font-bold rounded mb-2">1877년</span>
+                                    <h4 class="text-lg font-bold text-slate-800">태정관 지령</h4>
+                                    <div class="bg-orange-50 p-4 rounded-lg mt-2 border border-orange-100">
+                                        <p class="text-slate-800 font-medium">"울릉도 외 1도(독도)는 본 방(일본)과 관계가 없음을 명심하라."</p>
+                                    </div>
+                                    <p class="text-sm text-slate-600 mt-2">
+                                        당시 일본의 최고 국가기관인 '태정관'이 내무성에 내린 공식 문서입니다. 
+                                        이는 근대 일본 정부가 독도를 한국의 영토로 명확히 인식했음을 보여주는 결정적 증거입니다.
+                                    </p>
+                                </div>
+
+                                <!-- Context -->
+                                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 mt-6">
+                                    <h4 class="font-bold text-slate-800 mb-2">💡 왜 중요한가요?</h4>
+                                    <p class="text-sm text-slate-600 leading-relaxed">
+                                        일본은 현재 "독도는 고유 영토"라고 주장하지만, 1905년 시마네현 고시 이전까지는 
+                                        일본 정부 스스로가 독도를 자신의 영토로 간주하지 않았음을 이 문서를 통해 알 수 있습니다.
+                                        따라서 1905년의 편입 조치는 '주인 없는 땅'에 대한 편입이 아니라, 
+                                        <strong>'한국 영토에 대한 불법 침탈'</strong>임을 증명합니다.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: FUTURE -->
+        <section id="section-future" class="fade-in hidden">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold text-slate-900 mb-4">평화적 해결을 위한 길</h2>
+                    <p class="text-slate-600 max-w-2xl mx-auto">
+                        독도 문제는 단순한 영토 분쟁을 넘어 동북아시아의 평화와 올바른 역사 인식의 문제입니다.
+                        감정적 대응보다는 논리와 교류를 통해 해결해 나가야 합니다.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Solution 1 -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-sky-500 hover:-translate-y-1 transition-transform duration-300">
+                        <div class="bg-sky-100 w-12 h-12 rounded-lg flex items-center justify-center text-2xl mb-4">🧠</div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">논리적 대응</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            감정적인 구호보다는 역사적 사료와 국제법적 근거를 바탕으로 한 체계적인 논리 개발이 필요합니다.
+                            <br><span class="text-sky-600 text-xs mt-2 block font-bold">#국제법 #역사적근거</span>
+                        </p>
+                    </div>
+
+                    <!-- Solution 2 -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-emerald-500 hover:-translate-y-1 transition-transform duration-300">
+                        <div class="bg-emerald-100 w-12 h-12 rounded-lg flex items-center justify-center text-2xl mb-4">🤝</div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">청소년 교류</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            '동아시아 청소년 역사 캠프' 등 미래 세대 간의 직접적인 소통을 통해 편향된 역사관을 극복해야 합니다.
+                            <br><span class="text-emerald-600 text-xs mt-2 block font-bold">#미래세대 #소통</span>
+                        </p>
+                    </div>
+
+                    <!-- Solution 3 -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-indigo-500 hover:-translate-y-1 transition-transform duration-300">
+                        <div class="bg-indigo-100 w-12 h-12 rounded-lg flex items-center justify-center text-2xl mb-4">🌏</div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">민간 외교</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            반크(VANK)와 같은 NGO와 협력하여 전 세계 지도와 자료의 오류를 시정하고 올바른 정보를 알립니다.
+                            <br><span class="text-indigo-600 text-xs mt-2 block font-bold">#VANK #오류시정</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Final Statement -->
+                <div class="mt-12 bg-slate-900 text-white p-8 rounded-2xl text-center">
+                    <h3 class="text-2xl font-bold mb-4">"독도는 대한민국의 영토입니다"</h3>
+                    <p class="text-slate-300 mb-6">
+                        역사적, 지리적, 국제법적으로 명백한 사실입니다.<br>
+                        우리의 관심과 올바른 지식이 독도를 지키는 가장 큰 힘입니다.
+                    </p>
+                    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="px-6 py-2 border border-slate-600 rounded-full hover:bg-slate-800 transition-colors text-sm">
+                        다시 처음으로
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-6 mt-8">
+        <div class="container mx-auto px-4 text-center text-slate-400 text-sm">
+            <p>본 페이지는 제공된 독도 보고서를 바탕으로 제작되었습니다.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // State Management
+        const state = {
+            activeTab: 'geography',
+            activeRecord: 'korea'
+        };
+
+        // DOM Elements
+        const tabs = {
+            geography: document.getElementById('section-geography'),
+            history: document.getElementById('section-history'),
+            future: document.getElementById('section-future')
+        };
+        const navButtons = {
+            geography: document.getElementById('nav-geography'),
+            history: document.getElementById('nav-history'),
+            future: document.getElementById('nav-future')
+        };
+
+        // 1. Navigation Logic
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+
+            // Update Content Visibility
+            Object.keys(tabs).forEach(key => {
+                if (key === tabName) {
+                    tabs[key].classList.remove('hidden');
+                    tabs[key].classList.add('block');
+                } else {
+                    tabs[key].classList.add('hidden');
+                    tabs[key].classList.remove('block');
+                }
+            });
+
+            // Update Nav Button Styles
+            Object.keys(navButtons).forEach(key => {
+                if (key === tabName) {
+                    navButtons[key].classList.remove('tab-inactive');
+                    navButtons[key].classList.add('tab-active');
+                } else {
+                    navButtons[key].classList.remove('tab-active');
+                    navButtons[key].classList.add('tab-inactive');
+                }
+            });
+
+            // Re-render chart if needed (Chart.js canvas size fix on tab switch)
+            if (tabName === 'geography' && window.distanceChart) {
+                window.distanceChart.resize();
+            }
+        }
+
+        // 2. History Toggle Logic
+        function showRecord(country) {
+            state.activeRecord = country;
+            const contentKorea = document.getElementById('content-korea');
+            const contentJapan = document.getElementById('content-japan');
+            const btnKorea = document.getElementById('btn-korea');
+            const btnJapan = document.getElementById('btn-japan');
+
+            if (country === 'korea') {
+                contentKorea.classList.remove('hidden');
+                contentJapan.classList.add('hidden');
+                
+                btnKorea.classList.add('bg-sky-50', 'border-sky-500', 'shadow-sm');
+                btnKorea.classList.remove('bg-white', 'border-slate-100');
+                btnKorea.querySelector('span').classList.add('text-sky-900');
+                
+                btnJapan.classList.remove('bg-rose-50', 'border-rose-500', 'shadow-sm');
+                btnJapan.classList.add('bg-white', 'border-slate-100');
+            } else {
+                contentKorea.classList.add('hidden');
+                contentJapan.classList.remove('hidden');
+
+                btnKorea.classList.remove('bg-sky-50', 'border-sky-500', 'shadow-sm');
+                btnKorea.classList.add('bg-white', 'border-slate-100');
+                btnKorea.querySelector('span').classList.remove('text-sky-900');
+
+                btnJapan.classList.add('bg-rose-50', 'border-rose-500', 'shadow-sm');
+                btnJapan.classList.remove('bg-white', 'border-slate-100');
+            }
+        }
+
+        // 3. Chart Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('distanceChart').getContext('2d');
+            
+            window.distanceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['울릉도 🇰🇷', '오키 제도 🇯🇵'],
+                    datasets: [{
+                        label: '독도와의 거리 (km)',
+                        data: [87.4, 157.5],
+                        backgroundColor: [
+                            'rgba(14, 165, 233, 0.8)', // Sky 500
+                            'rgba(203, 213, 225, 0.5)'  // Slate 300
+                        ],
+                        borderColor: [
+                            'rgb(14, 165, 233)',
+                            'rgb(203, 213, 225)'
+                        ],
+                        borderWidth: 1,
+                        barThickness: 60,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', // Horizontal Bar Chart
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.x + ' km';
+                                }
+                            },
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            padding: 12,
+                            titleFont: { size: 14, family: "'Noto Sans KR', sans-serif" },
+                            bodyFont: { size: 14, family: "'Noto Sans KR', sans-serif" }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#f1f5f9'
+                            },
+                            ticks: {
+                                font: { family: "'Noto Sans KR', sans-serif" }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: { size: 14, weight: 'bold', family: "'Noto Sans KR', sans-serif" }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
